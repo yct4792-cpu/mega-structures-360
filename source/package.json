@@ -1,0 +1,1 @@
+{"name":"lifelike-3d-walk-app","private":true,"type":"module","dependencies":{"@sparticuz/chromium":"158.0.1","esbuild":"0.24.0","puppeteer-core":"26.3.0","three":"0.169.0","topojson-client":"^3.1.0","world-atlas":"^2.0.2"}}

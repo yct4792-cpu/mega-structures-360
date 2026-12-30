@@ -1,0 +1,24 @@
+/* drive the engineer lab the way a finger would; pictures into build/ */
+import {open, sleep} from './browser.mjs';
+const {b, p, errs} = await open();
+await p.screenshot({path: 'build/lab-home.png'});
+await p.evaluate(() => window.openLab()); await sleep(2500);
+const click = sel => p.evaluate(s => document.querySelector(s).click(), sel);
+const shot = async (n, wait = 1500) => { await sleep(wait); await p.screenshot({path: `build/lab-${n}.png`}); console.log(n, errs.length ? errs.slice(-2).join(' | ').slice(0, 400) : 'ok'); };
+await shot('tower');
+await click('[data-a=wind]'); await shot('wind', 6000);
+await p.evaluate(() => { window.__lab.run.i = 1e9; }); await shot('wind-result', 1500);
+await p.evaluate(() => { const l = window.__lab; Object.assign(l.t, {floors: 120, width: 26, sys: 'frame'}); l.towerUI(); l.buildTower(); l.testTower('wind'); l.run.i = l.run.r.frames.length * .5; }); await shot('collapse', 5000);
+await p.evaluate(() => { const l = window.__lab; Object.assign(l.t, {floors: 60, width: 36, sys: 'tube', damper: 'tmd'}); l.towerUI(); l.buildTower(); l.xray = true; l.applyXray(); l.testTower('quake'); }); await shot('quake-xray', 7000);
+await click('[data-a=tab][data-v=bridge]'); await shot('bridge');
+await click('[data-a=truck][data-v="3"]'); await shot('truck', 6000);
+await click('[data-k=span][data-v="120"]'); await click('[data-a=preset][data-v=suspension]'); await shot('suspension');
+await click('[data-k=span][data-v="60"]'); await click('[data-a=preset][data-v=beam]'); await click('[data-a=truck][data-v="1"]'); await shot('beam-fall', 6000);
+await click('[data-a=preset][data-v=arch]'); await click('[data-k=tool][data-v=node]'); await shot('edit');
+const n0 = await p.evaluate(() => window.__lab.b.design.nodes.length);
+const box = await p.evaluate(() => { const r = window.__lab.cv.getBoundingClientRect(); return [r.x + r.width * .5, r.y + r.height * .2]; });
+await p.touchscreen.tap(...box); await sleep(500);
+console.log('node added by tap', await p.evaluate(() => window.__lab.b.design.nodes.length) - n0);
+await click('[data-a=close]'); await sleep(500);
+console.log('closed', await p.evaluate(() => !document.querySelector('.lab')), errs.slice(0, 4));
+await b.close();
